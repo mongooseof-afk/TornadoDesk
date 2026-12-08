@@ -3862,7 +3862,7 @@ class _LogoState extends State<_Logo> {
 Widget loadLogo() => const _Logo();
 
 Widget loadIcon(double size) {
-  return Image.asset(isWindows && !bind.isCustomClient()
+  return Image.asset((isWindows || isAndroid) && !bind.isCustomClient()
           ? 'assets/tornado-mark.png'
           : 'assets/icon.png',
       width: size,

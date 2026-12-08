@@ -150,6 +150,16 @@ class HomePageState extends State<HomePage> {
         ],
       );
     }
+    if (isAndroid && !bind.isCustomClient()) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          loadIcon(28),
+          const SizedBox(width: 8),
+          const Flexible(child: Text('Tornado Desk', overflow: TextOverflow.ellipsis)),
+        ],
+      );
+    }
     return Text(bind.mainGetAppNameSync());
   }
 }

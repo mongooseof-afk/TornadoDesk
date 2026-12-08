@@ -2515,13 +2515,16 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
-#[cfg(windows)]
-const WINDOWS_PRODUCT_NAME: &str = "TornadoDesk";
+#[cfg(any(windows, target_os = "android"))]
+const PRODUCT_NAME: &str = "TornadoDesk";
 
 pub fn load_custom_client() {
+    #[cfg(any(windows, target_os = "android"))]
+    {
+        *config::APP_NAME.write().unwrap() = PRODUCT_NAME.to_owned();
+    }
     #[cfg(windows)]
     {
-        *config::APP_NAME.write().unwrap() = WINDOWS_PRODUCT_NAME.to_owned();
         let mut defaults = config::DEFAULT_LOCAL_SETTINGS.write().unwrap();
         defaults.insert(keys::OPTION_PRE_ELEVATE_SERVICE.to_owned(), "Y".to_owned());
         // The upstream update feed distributes RustDesk binaries.
@@ -2728,8 +2731,8 @@ pub fn get_builtin_option(key: &str) -> String {
 #[inline]
 pub fn is_custom_client() -> bool {
     let name = get_app_name();
-    #[cfg(windows)]
-    if name == WINDOWS_PRODUCT_NAME {
+    #[cfg(any(windows, target_os = "android"))]
+    if name == PRODUCT_NAME {
         return false;
     }
     name != "RustDesk"
