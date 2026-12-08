@@ -85,10 +85,28 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           alignment: Alignment.center,
           child: loadPowered(context),
         ),
-      Align(
-        alignment: Alignment.center,
-        child: loadLogo(),
-      ),
+      if (isWindows && !bind.isCustomClient())
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 16, 14, 6),
+          child: Row(
+            children: [
+              Image.asset('assets/tornado-mark.png',
+                  width: 36, height: 36, excludeFromSemantics: true),
+              const SizedBox(width: 8),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('Tornado Desk',
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          )),
+                ),
+              ),
+            ],
+          ),
+        )
+      else
+        Align(alignment: Alignment.center, child: loadLogo()),
       buildTip(context),
       if (!isOutgoingOnly) buildIDBoard(context),
       if (!isOutgoingOnly) buildPasswordBoard(context),

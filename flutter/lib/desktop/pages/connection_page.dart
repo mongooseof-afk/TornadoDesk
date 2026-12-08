@@ -554,6 +554,12 @@ class _ConnectionPageState extends State<ConnectionPage>
                 SizedBox(
                   height: 28.0,
                   child: ElevatedButton(
+                    style: isWindows && !bind.isCustomClient()
+                        ? ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFFBD302D),
+                            foregroundColor: Colors.white,
+                          )
+                        : null,
                     onPressed: () {
                       onConnect();
                     },

@@ -601,6 +601,17 @@ class _GeneralState extends State<_General> {
             ),
           ),
       ],
+      if (isWindows && !bind.mainIsInstalled() && !outgoingOnly)
+        _OptionCheckBox(
+          context,
+          'Request elevation on startup',
+          kOptionPreElevateService,
+          isServer: false,
+          optGetter: () =>
+              bind.mainGetLocalOption(key: kOptionPreElevateService) == 'Y',
+          optSetter: (key, enabled) async =>
+              await bind.mainSetLocalOption(key: key, value: enabled ? 'Y' : 'N'),
+        ),
       if (!isWeb && !bind.isCustomClient())
         _OptionCheckBox(
           context,

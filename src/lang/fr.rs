@@ -417,6 +417,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Transmit the username and password of administrator", "Transmettre le nom d’utilisateur et le mot de passe d’un compte administrateur"),
         ("still_click_uac_tip", "L’utilisateur distant devra malgré tout confirmer l’UAC de l’instance RustDesk en cours d’éxécution."),
         ("Request Elevation", "Demander l’élévation des privilèges"),
+        ("Request elevation on startup", "Demander l’élévation des privilèges au démarrage"),
         ("wait_accept_uac_tip", "Veuillez attendre l’acceptation de l’UAC par l’utilisateur distant."),
         ("Elevate successfully", "Élévation des privilèges réussie"),
         ("uppercase", "majuscule"),

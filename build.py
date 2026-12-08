@@ -879,22 +879,17 @@ def build_flutter_windows(version, features, skip_portable_pack):
                  flutter_build_dir_2)
     if skip_portable_pack:
         return
+    payload = Path(flutter_build_dir_2)
+    (payload / 'rustdesk.exe').replace(payload / 'TornadoDesk.exe')
+    shutil.copy2('LICENCE', payload / 'LICENCE')
     os.chdir('libs/portable')
     system2('pip3 install -r requirements.txt')
     system2(
-        f'python3 ./generate.py -f ../../{flutter_build_dir_2} -o . -e ../../{flutter_build_dir_2}/rustdesk.exe')
+        f'python3 ./generate.py -f ../../{flutter_build_dir_2} -o . -e TornadoDesk.exe')
     os.chdir('../..')
-    if os.path.exists('./rustdesk_portable.exe'):
-        os.replace('./target/release/rustdesk-portable-packer.exe',
-                   './rustdesk_portable.exe')
-    else:
-        os.rename('./target/release/rustdesk-portable-packer.exe',
-                  './rustdesk_portable.exe')
-    print(
-        f'output location: {os.path.abspath(os.curdir)}/rustdesk_portable.exe')
-    os.rename('./rustdesk_portable.exe', f'./rustdesk-{version}-install.exe')
-    print(
-        f'output location: {os.path.abspath(os.curdir)}/rustdesk-{version}-install.exe')
+    output = Path('TornadoDesk.exe')
+    Path('target/release/rustdesk-portable-packer.exe').replace(output)
+    print(f'output location: {output.resolve()}')
 
 
 def main():

@@ -2515,7 +2515,18 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+#[cfg(windows)]
+const WINDOWS_PRODUCT_NAME: &str = "TornadoDesk";
+
 pub fn load_custom_client() {
+    #[cfg(windows)]
+    {
+        *config::APP_NAME.write().unwrap() = WINDOWS_PRODUCT_NAME.to_owned();
+        let mut defaults = config::DEFAULT_LOCAL_SETTINGS.write().unwrap();
+        defaults.insert(keys::OPTION_PRE_ELEVATE_SERVICE.to_owned(), "Y".to_owned());
+        // The upstream update feed distributes RustDesk binaries.
+        defaults.insert(keys::OPTION_ENABLE_CHECK_UPDATE.to_owned(), "N".to_owned());
+    }
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
@@ -2716,7 +2727,12 @@ pub fn get_builtin_option(key: &str) -> String {
 
 #[inline]
 pub fn is_custom_client() -> bool {
-    get_app_name() != "RustDesk"
+    let name = get_app_name();
+    #[cfg(windows)]
+    if name == WINDOWS_PRODUCT_NAME {
+        return false;
+    }
+    name != "RustDesk"
 }
 
 pub fn verify_login(_raw: &str, _id: &str) -> bool {

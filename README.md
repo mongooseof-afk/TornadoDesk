@@ -1,3 +1,9 @@
+# Tornado Desk
+
+Tornado Desk is a Windows x64 edition based on RustDesk 1.5.4. Each computer uses the RustDesk ID and password settings in its own TornadoDesk configuration. The portable app requests elevation through Windows at startup. You can change this in Settings under **Request elevation on startup**.
+
+To build the single executable, run **Tornado Desk Windows x64** from the repository’s Actions tab. A successful build provides the **TornadoDesk-Windows-x64** artifact containing `TornadoDesk.exe`. The upstream project documentation follows. [License](LICENCE)
+
 <p align="center">
   <img src="res/logo-header.svg" alt="RustDesk - Your remote desktop"><br>
   <a href="#raw-steps-to-build">Build</a> •
