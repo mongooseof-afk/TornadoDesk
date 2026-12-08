@@ -1,6 +1,11 @@
 name: Tornado Desk Android
 on:
   workflow_dispatch:
+    inputs:
+      native_run:
+        description: 'Optional previous Tornado Desk Android run to reuse when only this workflow changed'
+        type: string
+        required: false
   push:
     tags: ['tornado-android-*']
 
@@ -9,6 +14,7 @@ permissions:
 
 jobs:
   bridge:
+    if: ${{ !inputs.native_run }}
     uses: ./.github/workflows/bridge.yml
     with:
       use-cache: true
@@ -83,28 +89,50 @@ jobs:
 
   apk:
     needs: native
+    if: ${{ !cancelled() && (needs.native.result == 'success' || inputs.native_run != '') }}
     runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           persist-credentials: false
           submodules: recursive
+          fetch-depth: 0
+      - name: Verify source of reused artifacts
+        if: inputs.native_run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NATIVE_RUN: ${{ inputs.native_run }}
+        run: |
+          [[ "$NATIVE_RUN" =~ ^[0-9]+$ ]]
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$NATIVE_RUN")
+          jq -e '.path == ".github/workflows/tornado-android.yml" and (.event == "push" or .event == "workflow_dispatch")' <<< "$run" > /dev/null
+          source_sha=$(jq -r '.head_sha' <<< "$run")
+          git merge-base --is-ancestor "$source_sha" HEAD
+          git diff --exit-code "$source_sha" HEAD -- . ':!.github/workflows/tornado-android.yml'
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
           name: bridge-artifact
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.native_run || github.run_id }}
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
           pattern: native-*
           path: native-artifacts
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.native_run || github.run_id }}
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
           flutter-version: '3.24.5'
           channel: stable
       - name: Assemble universal release APK for offline signing
-        env:
-          JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
         run: |
+          export JAVA_HOME="${JAVA_HOME_17_X64:?Java 17 is required}"
           export PATH="$JAVA_HOME/bin:$PATH"
+          flutter config --jdk-dir "$JAVA_HOME"
+          sed -i 's/org.gradle.jvmargs=-Xmx1024M/org.gradle.jvmargs=-Xmx2g/' flutter/android/gradle.properties
           git -C "$(dirname "$(dirname "$(command -v flutter)")")" apply "$GITHUB_WORKSPACE/.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff"
           for abi in arm64-v8a armeabi-v7a x86_64; do
             out="flutter/android/app/src/main/jniLibs/$abi"
